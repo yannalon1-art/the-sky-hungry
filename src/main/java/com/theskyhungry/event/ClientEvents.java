@@ -9,6 +9,7 @@ import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -23,6 +24,11 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = TheSkyHungry.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ClientEvents {
     private static boolean eventActive;
+    // Animação: 0 = céu normal, 1 = totalmente escuro.
+    private static float darkness;
+    private static float lastDarkness;
+    private static final float FADE_IN_TICKS = 100.0F;  // 5 segundos
+    private static final float FADE_OUT_TICKS = 60.0F;  // 3 segundos
     private static final ResourceLocation BLINDFOLD_OVERLAY = new ResourceLocation(TheSkyHungry.MODID, "textures/misc/blindfold_overlay.png");
     private ClientEvents() {}
     public static void setEventActive(boolean active) { eventActive = active; }
@@ -30,26 +36,44 @@ public final class ClientEvents {
 
     @SubscribeEvent public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         eventActive = false;
+        darkness = lastDarkness = 0.0F;
+    }
+
+    private static float darkness(double partialTick) {
+        return Mth.lerp((float) partialTick, lastDarkness, darkness);
     }
 
     @SubscribeEvent public static void fogColor(ViewportEvent.ComputeFogColor event) {
-        if (!eventActive) return;
-        event.setRed(0.035F); event.setGreen(0.0F); event.setBlue(0.006F);
+        float t = darkness(event.getPartialTick());
+        if (t <= 0.0F) return;
+        event.setRed(Mth.lerp(t, event.getRed(), 0.035F));
+        event.setGreen(Mth.lerp(t, event.getGreen(), 0.0F));
+        event.setBlue(Mth.lerp(t, event.getBlue(), 0.006F));
     }
 
     @SubscribeEvent public static void renderFog(ViewportEvent.RenderFog event) {
-        if (!eventActive) return;
-        event.setNearPlaneDistance(1.0F); event.setFarPlaneDistance(18.0F);
+        float t = darkness(event.getPartialTick());
+        if (t <= 0.0F) return;
+        // Interpolação geométrica: a neblina se aproxima de forma perceptível e perto < longe sempre.
+        float near = (float) Math.pow(Math.max(event.getNearPlaneDistance(), 1.0F), 1.0F - t);
+        float far = (float) (Math.pow(event.getFarPlaneDistance(), 1.0F - t) * Math.pow(18.0D, t));
+        event.setNearPlaneDistance(near);
+        event.setFarPlaneDistance(far);
         event.setFogShape(FogShape.SPHERE);
         event.setCanceled(true);
     }
 
     @SubscribeEvent public static void renderEye(RenderLevelStageEvent event) {
-        if (eventActive && event.getStage() == RenderLevelStageEvent.Stage.AFTER_SKY) SkyRenderer.render(event);
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_SKY) return;
+        float t = darkness(event.getPartialTick());
+        if (t > 0.0F) SkyRenderer.render(event, t);
     }
 
     @SubscribeEvent public static void clientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !eventActive) return;
+        if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().isPaused()) return;
+        lastDarkness = darkness;
+        darkness = Mth.clamp(darkness + (eventActive ? 1.0F / FADE_IN_TICKS : -1.0F / FADE_OUT_TICKS), 0.0F, 1.0F);
+        if (!eventActive) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         for (int i = 0; i < 3; i++) {

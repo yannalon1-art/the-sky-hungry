@@ -73,6 +73,11 @@ public final class ServerEvents {
             if (ticks >= 30) { punishLooking(player); LOOK_TICKS.put(id, 0); }
         } else LOOK_TICKS.put(id, 0);
 
+        // Fadiga (Mining Fatigue) durante o evento; some até 2 s depois do fim.
+        MobEffectInstance fatigue = player.getEffect(MobEffects.DIG_SLOWDOWN);
+        if (fatigue == null || fatigue.getDuration() <= 20)
+            player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, 0));
+
         boolean exposed = player.level().canSeeSky(player.blockPosition()) && player.getY() < 200.0D;
         if (exposed) {
             int ticks = EXPOSED_TICKS.merge(id, 1, Integer::sum);

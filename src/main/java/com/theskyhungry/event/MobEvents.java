@@ -37,6 +37,7 @@ public final class MobEvents {
     private static void restoreAi(Mob mob) {
         mob.setNoAi(mob.getPersistentData().getBoolean(NO_AI_TAG));
         mob.getPersistentData().remove(NO_AI_TAG);
+        mob.setXRot(0.0F);
     }
 
     @SubscribeEvent
@@ -56,7 +57,7 @@ public final class MobEvents {
                 TRACKED.put(id, mob);
                 mob.setNoAi(true);
                 mob.setDeltaMovement(0.0D, 0.0D, 0.0D);
-                mob.setXRot(-90.0F);
+                mob.setXRot(Math.max(-90.0F, mob.getXRot() - 3.0F)); // levanta a cabeça em cerca de 1,5 s
                 mob.setYHeadRot(mob.getYRot());
                 mob.setYBodyRot(mob.getYRot());
                 mob.hurtMarked = true;

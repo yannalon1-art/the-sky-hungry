@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 /** Server-authoritative event state. */
 public final class SkyHungryEventData {
-    public static final long EVENT_DURATION_TICKS = 4_800L;
+    public static final long EVENT_DURATION_TICKS = 600L; // 30 segundos (20 ticks = 1 segundo)
     private static boolean active;
     private static long remainingTicks;
     private SkyHungryEventData() {}

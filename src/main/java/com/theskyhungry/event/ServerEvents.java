@@ -54,6 +54,9 @@ public final class ServerEvents {
             lastAutomaticStartDay = day;
             SkyHungryEventData.start(server);
         }
+        // Um evento (manual ou automático) durante a noite do ciclo conta como o daquela noite.
+        if (SkyHungryEventData.isActive() && day % 3 == 0 && timeOfDay >= 13000 && timeOfDay < 23000)
+            lastAutomaticStartDay = day;
         SkyHungryEventData.tick(server);
         if (!SkyHungryEventData.isActive()) {
             LOOK_TICKS.clear(); EXPOSED_TICKS.clear(); ABDUCTION_DAMAGE_TICKS.clear(); MOD_LEVITATION.clear();

@@ -1,0 +1,34 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+version = '1.0.0'
+group = 'com.theskyhungry'
+base { archivesName = 'TheSkyHungry' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods { theskyhungry { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+    }
+}
+
+repositories { mavenCentral() }
+
+dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.2.20' }
+
+// Converte os nomes oficiais para SRG; sem isso o JAR falha fora do ambiente de desenvolvimento.
+tasks.named('jar', Jar) { finalizedBy 'reobfJar' }
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

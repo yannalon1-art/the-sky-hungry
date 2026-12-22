@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="theskyhungry"
+version="1.0.0"
+displayName="The Sky Hungry"
+authors="TheSkyHungry"
+description='''Something is watching from above. Do not look at the sky.'''
+
+[[dependencies.theskyhungry]]
+modId="forge"
+mandatory=true
+versionRange="[47.2,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.theskyhungry]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"

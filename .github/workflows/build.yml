@@ -1,0 +1,27 @@
+name: Compilar The Sky Hungry
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      aceitar_eula:
+        description: "Aceito a EULA do Minecraft (https://aka.ms/MinecraftEULA) e quero testar num servidor"
+        type: boolean
+        default: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Compilar
+        run: bash ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with: { name: TheSkyHungry-jar, path: build/libs/*.jar, if-no-files-found: error }
+      - name: Testar em servidor Forge 1.20.1-47.2.20
+        if: ${{ inputs.aceitar_eula }}
+        run: bash ci/testar-servidor.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.aceitar_eula }}
+        with: { name: log-do-servidor, path: server/logs/, if-no-files-found: warn }

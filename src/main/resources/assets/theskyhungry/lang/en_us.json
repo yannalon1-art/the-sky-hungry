@@ -1,5 +1,14 @@
 {
   "item.theskyhungry.tinted_blindfold": "Tinted Blindfold",
+  "block.theskyhungry.white_cloud": "White Cloud",
+  "block.theskyhungry.celestial_marble": "Celestial Marble",
+  "block.theskyhungry.pale_gold": "Pale Gold",
+  "block.theskyhungry.light_crystal": "Light Crystal",
+  "block.theskyhungry.black_cloud": "Black Cloud",
+  "block.theskyhungry.cracked_marble": "Cracked Marble",
+  "block.theskyhungry.rusted_gold": "Rusted Gold",
+  "block.theskyhungry.red_crystal": "Red Crystal",
+  "entity.theskyhungry.observer": "The Observer",
   "message.theskyhungry.event_start": "IT IS LOOKING DOWN.",
   "message.theskyhungry.event_stop": "The sky has closed its eye."
 }

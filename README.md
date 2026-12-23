@@ -1,7 +1,14 @@
 # The Sky Hungry
 Minecraft Java 1.20.1 / Forge 47.2.20 / Java 17 / mappings oficiais da Mojang.
 
-**Atenção: este código ainda não foi compilado nem testado no jogo.**
+**Atenção: estas alterações ainda não foram compiladas nem testadas no jogo.**
+
+## Conteúdo da Fase 2
+- Oito blocos angelicais/corrompidos estão registrados e podem ser obtidos com `/give @s theskyhungry:<id>`.
+- Os cristais `light_crystal` e `red_crystal` emitem luz.
+- `/skyhungry observer` invoca o Observador estático para teste.
+- Os arquivos originais das texturas personalizadas não estão neste checkout; os blocos usam texturas vanilla provisórias e o Observador usa uma textura temporária.
+- Templos, ritual, Devorador e Pesadelo Real ainda não estão implementados.
 
 ## Compilar no Windows
 1. Instale o JDK 17 de 64 bits (Temurin, adoptium.net) e marque a opção que define JAVA_HOME.

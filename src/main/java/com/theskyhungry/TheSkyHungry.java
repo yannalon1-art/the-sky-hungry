@@ -1,6 +1,8 @@
 package com.theskyhungry;
 
 import com.theskyhungry.network.ModNetwork;
+import com.theskyhungry.registry.ModBlocks;
+import com.theskyhungry.registry.ModEntities;
 import com.theskyhungry.registry.ModItems;
 import com.theskyhungry.registry.ModParticles;
 import net.minecraftforge.common.MinecraftForge;
@@ -13,7 +15,9 @@ public final class TheSkyHungry {
 
     public TheSkyHungry() {
         var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModBlocks.BLOCKS.register(modBus);
         ModItems.ITEMS.register(modBus);
+        ModEntities.ENTITY_TYPES.register(modBus);
         ModParticles.PARTICLES.register(modBus);
         MinecraftForge.EVENT_BUS.register(com.theskyhungry.event.ServerEvents.class);
         MinecraftForge.EVENT_BUS.register(com.theskyhungry.event.MobEvents.class);

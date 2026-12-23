@@ -2,17 +2,12 @@ package com.theskyhungry.event;
 
 import com.theskyhungry.command.SkyHungryCommand;
 import com.theskyhungry.network.ModNetwork;
-import com.theskyhungry.registry.ModEntities;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -56,15 +51,10 @@ public final class ServerEvents {
         long day = Math.floorDiv(dayTime, 24000L);
         long timeOfDay = Math.floorMod(dayTime, 24000L);
         SkyHungryProgressData progress = SkyHungryProgressData.get(overworld);
-        if (!progress.hasSpawnedThirdDayObserver() && day >= 2
+        if (!progress.hasStartedThirdDayEvent() && day >= 2
                 && timeOfDay >= 13000 && timeOfDay < 23000) {
-            ServerPlayer target = server.getPlayerList().getPlayers().stream()
-                    .filter(player -> player.serverLevel() == overworld)
-                    .findFirst().orElse(null);
-            if (target != null && spawnObserverNear(overworld, target)) {
-                progress.markThirdDayObserverSpawned();
-                if (!SkyHungryEventData.isActive()) SkyHungryEventData.start(server);
-            }
+            progress.markThirdDayEventStarted();
+            if (!SkyHungryEventData.isActive()) SkyHungryEventData.start(server);
         }
         SkyHungryEventData.tick(server);
         if (!SkyHungryEventData.isActive()) {
@@ -72,26 +62,6 @@ public final class ServerEvents {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) handlePlayer(player);
-    }
-
-    private static boolean spawnObserverNear(ServerLevel level, ServerPlayer player) {
-        for (int attempt = 0; attempt < 16; attempt++) {
-            double angle = level.random.nextDouble() * Math.PI * 2.0D;
-            int distance = 8 + level.random.nextInt(9);
-            int x = Mth.floor(player.getX() + Math.cos(angle) * distance);
-            int z = Mth.floor(player.getZ() + Math.sin(angle) * distance);
-            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos position = new BlockPos(x, y, z);
-            if (!level.getBlockState(position.below()).blocksMotion()
-                    || !level.getBlockState(position).isAir()
-                    || !level.getBlockState(position.above()).isAir()) continue;
-
-            Entity observer = ModEntities.OBSERVER.get().create(level);
-            if (observer == null) return false;
-            observer.moveTo(x + 0.5D, y, z + 0.5D, level.random.nextFloat() * 360.0F, 0.0F);
-            if (level.noCollision(observer) && level.addFreshEntity(observer)) return true;
-        }
-        return false;
     }
 
     private static void handlePlayer(ServerPlayer player) {

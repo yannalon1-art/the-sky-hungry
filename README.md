@@ -7,7 +7,8 @@ Minecraft Java 1.20.1 / Forge 47.2.20 / Java 17 / mappings oficiais da Mojang.
 - Oito blocos angelicais/corrompidos estão registrados e podem ser obtidos com `/give @s theskyhungry:<id>`.
 - Os cristais `light_crystal` e `red_crystal` emitem luz.
 - `/skyhungry observer` invoca o Observador estático para teste; seu ovo aparece na aba de Criativos "Ovos de Criaturas" e pode ser obtido por `/give @s theskyhungry:observer_spawn_egg`.
-- O primeiro encontro automático ocorre à noite do terceiro dia e é salvo no mundo, sem reaparecer nas noites seguintes.
+- O evento automático do céu começa uma vez à noite do terceiro dia e é salvo no mundo; o Observador não surge no mundo normal.
+- O ovo e `/skyhungry observer` servem apenas para testes. A aparição narrativa do Observador no céu corrompido depende da dimensão Pesadelo Real, ainda não implementada.
 - Os arquivos originais das texturas personalizadas não estão neste checkout; os blocos usam texturas vanilla provisórias e o Observador usa uma textura temporária.
 - Templos, ritual, Devorador e Pesadelo Real ainda não estão implementados.
 

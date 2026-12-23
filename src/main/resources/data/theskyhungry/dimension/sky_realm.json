@@ -1,0 +1,13 @@
+{
+  "type": "theskyhungry:sky_realm",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "theskyhungry:angelic_sky",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

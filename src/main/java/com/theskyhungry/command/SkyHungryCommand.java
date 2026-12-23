@@ -1,11 +1,14 @@
 package com.theskyhungry.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.theskyhungry.dimension.SkyRealm;
+import com.theskyhungry.dimension.SkyRealmTeleporter;
 import com.theskyhungry.registry.ModEntities;
 import com.theskyhungry.event.SkyHungryEventData;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 
@@ -40,6 +43,31 @@ public final class SkyHungryCommand {
                         return 0;
                     }
                     source.sendSuccess(() -> Component.literal("The Observer is watching."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("sky").executes(ctx -> {
+                    CommandSourceStack source = ctx.getSource();
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        source.sendFailure(Component.literal("Only a player can enter the Sky Realm."));
+                        return 0;
+                    }
+                    ServerLevel sky = source.getServer().getLevel(SkyRealm.DIMENSION);
+                    if (sky == null) {
+                        source.sendFailure(Component.literal("The Sky Realm dimension is not available."));
+                        return 0;
+                    }
+                    SkyRealmTeleporter.enter(player, sky);
+                    source.sendSuccess(() -> Component.literal("You have entered the Sky Realm."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("return").executes(ctx -> {
+                    CommandSourceStack source = ctx.getSource();
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        source.sendFailure(Component.literal("Only a player can return from the Sky Realm."));
+                        return 0;
+                    }
+                    SkyRealmTeleporter.returnToOrigin(player, source.getServer());
+                    source.sendSuccess(() -> Component.literal("You have returned to your previous location."), true);
                     return 1;
                 })));
     }

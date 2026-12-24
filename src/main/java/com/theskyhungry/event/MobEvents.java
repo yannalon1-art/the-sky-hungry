@@ -31,6 +31,7 @@ public final class MobEvents {
 
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
+        if (TRACKED.isEmpty()) return;
         for (UUID id : new HashSet<>(TRACKED.keySet())) restoreOne(id);
     }
 
@@ -51,7 +52,7 @@ public final class MobEvents {
         for (var player : level.players()) {
             for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40.0D), MobEvents::isTarget)) {
                 UUID id = mob.getUUID();
-                inRange.add(id);
+                if (!inRange.add(id)) continue;
                 if (!mob.getPersistentData().contains(NO_AI_TAG))
                     mob.getPersistentData().putBoolean(NO_AI_TAG, mob.isNoAi());
                 TRACKED.put(id, mob);
@@ -79,6 +80,7 @@ public final class MobEvents {
     }
 
     private static void restoreTracked(ServerLevel level) {
+        if (TRACKED.isEmpty()) return;
         for (UUID id : new HashSet<>(TRACKED.keySet())) {
             Mob tracked = TRACKED.get(id);
             if (tracked != null && tracked.level() == level) restoreOne(id);

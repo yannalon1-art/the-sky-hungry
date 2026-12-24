@@ -27,7 +27,7 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<SkyDevourerFinalEntity>> SKY_DEVOURER_FINAL =
             ENTITY_TYPES.register("sky_devourer_final",
                     () -> EntityType.Builder.of(SkyDevourerFinalEntity::new, MobCategory.MONSTER)
-                            .sized(0.8F, 2.0F)
+                            .sized(1.2F, 2.6F)
                             .fireImmune()
                             .clientTrackingRange(10)
                             .build(TheSkyHungry.MODID + ":sky_devourer_final"));

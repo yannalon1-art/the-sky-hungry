@@ -5,6 +5,7 @@ import com.theskyhungry.dimension.SkyRealm;
 import com.theskyhungry.dimension.SkyRealmIslands;
 import com.theskyhungry.dimension.SkyRealmTeleporter;
 import com.theskyhungry.entity.DevourerEntity;
+import com.theskyhungry.entity.SkyDevourerFinalEntity;
 import com.theskyhungry.network.ModNetwork;
 import com.theskyhungry.registry.ModEntities;
 import com.theskyhungry.registry.ModBlocks;
@@ -130,7 +131,8 @@ public final class ServerEvents {
     @SubscribeEvent
     public static void onPlayerKilled(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-                || !(event.getSource().getEntity() instanceof DevourerEntity)) return;
+                || !(event.getSource().getEntity() instanceof DevourerEntity)
+                && !(event.getSource().getEntity() instanceof SkyDevourerFinalEntity)) return;
         ServerLevel sky = player.getServer().getLevel(SkyRealm.DIMENSION);
         if (sky == null) return;
 

@@ -19,5 +19,6 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.OBSERVER.get(), ObserverRenderer::new);
+        event.registerEntityRenderer(ModEntities.DEVOURER.get(), DevourerRenderer::new);
     }
 }

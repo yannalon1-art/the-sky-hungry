@@ -21,6 +21,11 @@ public final class ModNetwork {
                 .decoder(SyncSkyEventPacket::decode)
                 .consumerMainThread(SyncSkyEventPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(SyncSkyCorruptionPacket.class, packetId++)
+                .encoder(SyncSkyCorruptionPacket::encode)
+                .decoder(SyncSkyCorruptionPacket::decode)
+                .consumerMainThread(SyncSkyCorruptionPacket::handle)
+                .add();
     }
 
     public static void syncEvent(MinecraftServer server, boolean active) {
@@ -29,5 +34,9 @@ public final class ModNetwork {
 
     public static void syncToPlayer(ServerPlayer player, boolean active) {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSkyEventPacket(active));
+    }
+
+    public static void syncCorruption(ServerPlayer player, int stage) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new SyncSkyCorruptionPacket(stage));
     }
 }

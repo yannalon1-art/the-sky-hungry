@@ -12,6 +12,7 @@ public class ObserverEntity extends PathfinderMob {
         super(entityType, level);
         setNoAi(true);
         setInvulnerable(true);
+        setNoGravity(true);
         setPersistenceRequired();
     }
 
@@ -28,7 +29,7 @@ public class ObserverEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        setDeltaMovement(0.0D, getDeltaMovement().y, 0.0D);
+        setDeltaMovement(0.0D, 0.0D, 0.0D);
     }
 
     @Override

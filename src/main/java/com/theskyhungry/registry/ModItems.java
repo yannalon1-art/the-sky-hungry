@@ -15,5 +15,7 @@ public final class ModItems {
             () -> new ArmorItem(BlindfoldArmorMaterial.INSTANCE, ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> OBSERVER_SPAWN_EGG = ITEMS.register("observer_spawn_egg",
             () -> new ForgeSpawnEggItem(() -> ModEntities.OBSERVER.get(), 0x28232D, 0xA60D18, new Item.Properties()));
+    public static final RegistryObject<Item> DEVOURER_SPAWN_EGG = ITEMS.register("devourer_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> ModEntities.DEVOURER.get(), 0x211319, 0xC31625, new Item.Properties()));
     private ModItems() {}
 }

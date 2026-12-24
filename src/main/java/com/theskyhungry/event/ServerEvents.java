@@ -1,20 +1,35 @@
 package com.theskyhungry.event;
 
 import com.theskyhungry.command.SkyHungryCommand;
+import com.theskyhungry.dimension.SkyRealm;
+import com.theskyhungry.dimension.SkyRealmIslands;
+import com.theskyhungry.dimension.SkyRealmTeleporter;
+import com.theskyhungry.entity.DevourerEntity;
 import com.theskyhungry.network.ModNetwork;
+import com.theskyhungry.registry.ModEntities;
+import com.theskyhungry.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
 import java.util.UUID;
 
 public final class ServerEvents {
@@ -29,8 +44,10 @@ public final class ServerEvents {
     }
 
     @SubscribeEvent public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player)
+        if (event.getEntity() instanceof ServerPlayer player) {
             ModNetwork.syncToPlayer(player, SkyHungryEventData.isActive());
+            ModNetwork.syncCorruption(player, player.getPersistentData().getInt("theskyhungry_corruption_stage"));
+        }
     }
 
     @SubscribeEvent public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -51,17 +68,185 @@ public final class ServerEvents {
         long day = Math.floorDiv(dayTime, 24000L);
         long timeOfDay = Math.floorMod(dayTime, 24000L);
         SkyHungryProgressData progress = SkyHungryProgressData.get(overworld);
+        tickStoryProgress(server, overworld, progress, day);
         if (!progress.hasStartedThirdDayEvent() && day >= 2
                 && timeOfDay >= 13000 && timeOfDay < 23000) {
             progress.markThirdDayEventStarted();
             if (!SkyHungryEventData.isActive()) SkyHungryEventData.start(server);
         }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) tickSkyCorruption(player);
         SkyHungryEventData.tick(server);
         if (!SkyHungryEventData.isActive()) {
             LOOK_TICKS.clear(); EXPOSED_TICKS.clear(); ABDUCTION_DAMAGE_TICKS.clear(); MOD_LEVITATION.clear();
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) handlePlayer(player);
+    }
+
+    private static void tickStoryProgress(MinecraftServer server, ServerLevel overworld,
+                                          SkyHungryProgressData progress, long day) {
+        ServerPlayer player = server.getPlayerList().getPlayers().stream()
+                .filter(candidate -> candidate.serverLevel() == overworld)
+                .findFirst().orElse(null);
+        if (player == null) return;
+
+        if (!progress.hasGeneratedTemple() && day >= 1) {
+            BlockPos center = player.blockPosition().offset(24, 0, 24);
+            BlockPos crystal = OverworldTemple.generate(overworld, center);
+            progress.markTempleGenerated(crystal);
+            player.sendSystemMessage(Component.literal("A broken temple has appeared in the Overworld."));
+        }
+
+        if (progress.wasRitualInterrupted() && !progress.hasSpawnedDevourer() && day >= 2) {
+            Entity entity = ModEntities.DEVOURER.get().create(overworld);
+            if (entity instanceof DevourerEntity devourer) {
+                BlockPos origin = player.blockPosition();
+                double angle = overworld.random.nextDouble() * Math.PI * 2.0D;
+                int x = origin.getX() + (int) Math.round(Math.cos(angle) * 12.0D);
+                int z = origin.getZ() + (int) Math.round(Math.sin(angle) * 12.0D);
+                int y = overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                devourer.moveTo(x + 0.5D, y, z + 0.5D, overworld.random.nextFloat() * 360.0F, 0.0F);
+                if (overworld.addFreshEntity(devourer)) {
+                    progress.markDevourerSpawned();
+                    player.sendSystemMessage(Component.literal("THE DEVOURER HAS AWAKENED."));
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBlockBroken(BlockEvent.BreakEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD
+                || !event.getState().is(ModBlocks.RED_CRYSTAL.get())) return;
+        SkyHungryProgressData progress = SkyHungryProgressData.get(level);
+        if (!progress.isRitualCrystal(event.getPos())) return;
+
+        progress.interruptRitual();
+        event.getPlayer().displayClientMessage(
+                Component.translatable("message.theskyhungry.you_will_pay")
+                        .withStyle(style -> style.withColor(0xAA0000).withBold(true)), false);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerKilled(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !(event.getSource().getEntity() instanceof DevourerEntity)) return;
+        ServerLevel sky = player.getServer().getLevel(SkyRealm.DIMENSION);
+        if (sky == null) return;
+
+        event.setCanceled(true);
+        ArmorStand remains = new ArmorStand(player.serverLevel(), player.getX(), player.getY(), player.getZ());
+        remains.setCustomName(Component.literal(player.getName().getString()));
+        remains.setCustomNameVisible(true);
+        remains.setShowArms(true);
+        remains.setNoBasePlate(true);
+        player.serverLevel().addFreshEntity(remains);
+        player.getInventory().dropAll();
+        player.setHealth(Math.max(1.0F, player.getMaxHealth() * 0.25F));
+        player.clearFire();
+        player.getPersistentData().putDouble("theskyhungry_corruption_walked", 0.0D);
+        player.getPersistentData().putInt("theskyhungry_corruption_stage", 0);
+        SkyRealmTeleporter.enter(player, sky);
+        ModNetwork.syncCorruption(player, 0);
+        player.sendSystemMessage(Component.literal("Your soul has been taken to the Sky Realm."));
+    }
+
+    private static void tickSkyCorruption(ServerPlayer player) {
+        CompoundTag data = player.getPersistentData();
+        if (!player.serverLevel().dimension().equals(SkyRealm.DIMENSION)) {
+            if (data.getInt("theskyhungry_corruption_stage") != 0) {
+                data.putInt("theskyhungry_corruption_stage", 0);
+                data.putInt("theskyhungry_corruption_return_timer", 0);
+                ModNetwork.syncCorruption(player, 0);
+            }
+            data.putBoolean("theskyhungry_corruption_tracking", false);
+            return;
+        }
+
+        double x = player.getX();
+        double y = player.getY();
+        double z = player.getZ();
+        if (!data.getBoolean("theskyhungry_corruption_tracking")) {
+            SkyRealmTeleporter.setLastPosition(data, x, y, z);
+            ModNetwork.syncCorruption(player, data.getInt("theskyhungry_corruption_stage"));
+            return;
+        }
+
+        double dx = x - data.getDouble("theskyhungry_corruption_last_x");
+        double dz = z - data.getDouble("theskyhungry_corruption_last_z");
+        double movement = Math.sqrt(dx * dx + dz * dz);
+        if (player.onGround() && movement <= 1.0D) {
+            data.putDouble("theskyhungry_corruption_walked",
+                    data.getDouble("theskyhungry_corruption_walked") + movement);
+        }
+        SkyRealmTeleporter.setLastPosition(data, x, y, z);
+
+        double walked = data.getDouble("theskyhungry_corruption_walked");
+        int stage = walked >= 31.0D ? 5 : walked >= 30.0D ? 4 : walked >= 28.0D ? 3
+                : walked >= 25.0D ? 2 : walked >= 20.0D ? 1 : 0;
+        int oldStage = data.getInt("theskyhungry_corruption_stage");
+        if (stage > oldStage) {
+            data.putInt("theskyhungry_corruption_stage", stage);
+            ModNetwork.syncCorruption(player, stage);
+            SkyRealmIslands.corruptClouds(player.serverLevel(), stage);
+            spawnObservers(player, stage);
+            player.displayClientMessage(Component.literal(corruptionMessage(stage)), true);
+        }
+
+        if (stage >= 5) {
+            int timer = data.getInt("theskyhungry_corruption_return_timer") + 1;
+            data.putInt("theskyhungry_corruption_return_timer", timer);
+            if (timer >= 40) {
+                SkyRealmTeleporter.returnToOrigin(player, player.getServer());
+                ModNetwork.syncCorruption(player, 0);
+                player.sendSystemMessage(Component.literal("You have awakened in the Overworld."));
+            }
+        }
+    }
+
+    private static String corruptionMessage(int stage) {
+        return switch (stage) {
+            case 1 -> "THE SKY IS BEGINNING TO CORRUPT.";
+            case 2 -> "RUN.";
+            case 3 -> "YOU SHOULD NOT BE HERE.";
+            case 4 -> "THE SKY HAS TURNED AGAINST YOU.";
+            default -> "THE SKY IS COMPLETELY CORRUPTED.";
+        };
+    }
+
+    private static void spawnObservers(ServerPlayer player, int stage) {
+        int count = Math.max(0, stage - 1);
+        ServerLevel level = player.serverLevel();
+        for (int i = 0; i < count; i++) {
+            Entity entity = ModEntities.OBSERVER.get().create(level);
+            if (entity == null) continue;
+            double angle = (Math.PI * 2.0D * i / Math.max(1, count)) + level.random.nextDouble() * 0.3D;
+            double distance = 14.0D + level.random.nextDouble() * 5.0D;
+            entity.moveTo(player.getX() + Math.cos(angle) * distance,
+                    player.getY() + level.random.nextInt(5) - 2,
+                    player.getZ() + Math.sin(angle) * distance,
+                    (float) Math.toDegrees(angle) + 180.0F, 0.0F);
+            level.addFreshEntity(entity);
+        }
+    }
+
+    public static boolean generateTempleForTest(ServerPlayer player) {
+        if (player.serverLevel() != player.getServer().overworld()) return false;
+        SkyHungryProgressData progress = SkyHungryProgressData.get(player.getServer().overworld());
+        if (progress.hasGeneratedTemple()) return false;
+        BlockPos crystal = OverworldTemple.generate(player.getServer().overworld(),
+                player.blockPosition().offset(24, 0, 24));
+        progress.markTempleGenerated(crystal);
+        return true;
+    }
+
+    public static boolean spawnDevourerForTest(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        Entity entity = ModEntities.DEVOURER.get().create(level);
+        if (entity == null) return false;
+        entity.moveTo(player.getX() + 6.0D, player.getY(), player.getZ() + 6.0D,
+                player.getYRot(), 0.0F);
+        return level.addFreshEntity(entity);
     }
 
     private static void handlePlayer(ServerPlayer player) {

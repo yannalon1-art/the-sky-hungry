@@ -27,8 +27,15 @@ public final class SkyRealmTeleporter {
         }
 
         SkyRealmIslands.generate(target);
+        SkyRealmIslands.restoreClouds(target);
         player.teleportTo(target, SkyRealmIslands.SPAWN_X, SkyRealmIslands.SPAWN_Y,
                 SkyRealmIslands.SPAWN_Z, player.getYRot(), player.getXRot());
+        CompoundTag playerData = player.getPersistentData();
+        playerData.putDouble("theskyhungry_corruption_walked", 0.0D);
+        playerData.putInt("theskyhungry_corruption_stage", 0);
+        playerData.putInt("theskyhungry_corruption_return_timer", 0);
+        setLastPosition(playerData, SkyRealmIslands.SPAWN_X, SkyRealmIslands.SPAWN_Y,
+                SkyRealmIslands.SPAWN_Z);
         return true;
     }
 
@@ -46,7 +53,16 @@ public final class SkyRealmTeleporter {
         float pitch = returnData.getFloat("pitch");
 
         player.getPersistentData().remove(RETURN_DATA);
+        player.getPersistentData().putInt("theskyhungry_corruption_stage", 0);
+        player.getPersistentData().putInt("theskyhungry_corruption_return_timer", 0);
         player.teleportTo(target, x, y, z, yaw, pitch);
         return true;
+    }
+
+    public static void setLastPosition(CompoundTag data, double x, double y, double z) {
+        data.putDouble("theskyhungry_corruption_last_x", x);
+        data.putDouble("theskyhungry_corruption_last_y", y);
+        data.putDouble("theskyhungry_corruption_last_z", z);
+        data.putBoolean("theskyhungry_corruption_tracking", true);
     }
 }

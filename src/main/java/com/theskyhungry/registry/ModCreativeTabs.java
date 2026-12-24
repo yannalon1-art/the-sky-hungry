@@ -14,6 +14,7 @@ public final class ModCreativeTabs {
     public static void addSpawnEgg(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(ModItems.OBSERVER_SPAWN_EGG.get());
+            event.accept(ModItems.DEVOURER_SPAWN_EGG.get());
         }
     }
 }

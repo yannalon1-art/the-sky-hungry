@@ -1,7 +1,7 @@
 # The Sky Hungry
 Minecraft Java 1.20.1 / Forge 47.2.20 / Java 17 / mappings oficiais da Mojang.
 
-**A dimensão do Céu é uma primeira versão de teste; a corrupção dinâmica e a viagem após a morte ainda não estão implementadas.**
+**A dimensão e as mecânicas da história são protótipos simplificados para teste; os modelos/texturas finais e estruturas naturais ainda não estão implementados.**
 
 ## Conteúdo integrado
 - Oito blocos angelicais/corrompidos estão registrados e podem ser obtidos com `/give @s theskyhungry:<id>`.
@@ -9,10 +9,13 @@ Minecraft Java 1.20.1 / Forge 47.2.20 / Java 17 / mappings oficiais da Mojang.
 - Os cristais `light_crystal` e `red_crystal` emitem luz.
 - `/skyhungry observer` invoca o Observador estático para teste; seu ovo aparece na aba de Criativos "Ovos de Criaturas" e pode ser obtido por `/give @s theskyhungry:observer_spawn_egg`.
 - O evento automático do céu começa uma vez à noite do terceiro dia e é salvo no mundo; o Observador não surge no mundo normal.
-- `/skyhungry sky` entra na dimensão de teste, que cria ilhas flutuantes usando os oito blocos; `/skyhungry return` volta à dimensão e posição anteriores.
-- A dimensão usa os tipos vanilla `minecraft:overworld` e `minecraft:plains` para evitar data packs personalizados inválidos durante a criação do mundo.
-- O ovo e `/skyhungry observer` servem apenas para testes. A aparição automática do Observador durante a corrupção ainda não está implementada.
-- O teleporte após a morte depende do Devorador, que ainda não está registrado. Templos e ritual também não estão implementados.
+- No Dia 2, um templo quebrado de teste aparece no Overworld. Quebrar o cristal vermelho do altar exibe "YOU WILL PAY".
+- Se o cristal for quebrado, o Devorador aparece no Dia 3. Morrer para ele deixa um manequim e os itens no local, e leva o jogador ao Céu.
+- `/skyhungry sky` entra na dimensão de teste; `/skyhungry return` retorna ao local anterior.
+- No Céu, caminhar 20, 25, 28, 30 e 31 blocos causa cinco estágios de névoa/corrupção, converte nuvens, cria Observadores e finalmente retorna ao Overworld.
+- O Céu é um void com ilhas/ponte feitas só de nuvens. Mármore, ouro e cristais são usados no templo do Overworld.
+- `/skyhungry temple` cria o templo imediatamente para teste. `/skyhungry devourer` invoca o Devorador para testar combate e a ida ao Céu.
+- O ovo e `/skyhungry observer` servem para teste manual. A corrupção visual é simplificada e não inclui ainda o efeito cinematográfico completo.
 
 ## Compilar no Windows
 1. Instale o JDK 17 de 64 bits (Temurin, adoptium.net) e marque a opção que define JAVA_HOME.
@@ -34,4 +37,6 @@ Minecraft Java 1.20.1 / Forge 47.2.20 / Java 17 / mappings oficiais da Mojang.
 - [ ] `/give @s theskyhungry:tinted_blindfold`: ao usar, há moldura na tela e a punição por olhar não ocorre.
 - [ ] `/skyhungry stop` encerra os efeitos.
 - [ ] `/skyhungry sky` entra nas ilhas do Céu; `/skyhungry return` volta à posição anterior.
+- [ ] Testar `/skyhungry temple`, quebrar o cristal vermelho e avançar até o Dia 3 para encontrar o Devorador.
+- [ ] Testar `/skyhungry devourer` e caminhar os 31 blocos no Céu até voltar ao Overworld.
 - [ ] Sair durante o evento e voltar: nenhum mob fica congelado.

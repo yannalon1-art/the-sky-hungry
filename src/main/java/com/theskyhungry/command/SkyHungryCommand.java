@@ -3,6 +3,7 @@ package com.theskyhungry.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.theskyhungry.dimension.SkyRealm;
 import com.theskyhungry.dimension.SkyRealmTeleporter;
+import com.theskyhungry.event.ServerEvents;
 import com.theskyhungry.registry.ModEntities;
 import com.theskyhungry.event.SkyHungryEventData;
 import net.minecraft.commands.CommandSourceStack;
@@ -68,6 +69,29 @@ public final class SkyHungryCommand {
                     }
                     SkyRealmTeleporter.returnToOrigin(player, source.getServer());
                     source.sendSuccess(() -> Component.literal("You have returned to your previous location."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("temple").executes(ctx -> {
+                    CommandSourceStack source = ctx.getSource();
+                    if (!(source.getEntity() instanceof ServerPlayer player)) {
+                        source.sendFailure(Component.literal("Only a player can generate a temple."));
+                        return 0;
+                    }
+                    if (!ServerEvents.generateTempleForTest(player)) {
+                        source.sendFailure(Component.literal("A temple can only be generated once in the Overworld."));
+                        return 0;
+                    }
+                    source.sendSuccess(() -> Component.literal("A broken ritual temple has been created nearby."), true);
+                    return 1;
+                }))
+                .then(Commands.literal("devourer").executes(ctx -> {
+                    CommandSourceStack source = ctx.getSource();
+                    if (!(source.getEntity() instanceof ServerPlayer player)
+                            || !ServerEvents.spawnDevourerForTest(player)) {
+                        source.sendFailure(Component.literal("The Devourer could not be spawned here."));
+                        return 0;
+                    }
+                    source.sendSuccess(() -> Component.literal("The Devourer is hunting you."), true);
                     return 1;
                 })));
     }

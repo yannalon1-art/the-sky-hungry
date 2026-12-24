@@ -24,6 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = TheSkyHungry.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ClientEvents {
     private static boolean eventActive;
+    private static int skyCorruptionStage;
     // Animação: 0 = céu normal, 1 = totalmente escuro.
     private static float darkness;
     private static float lastDarkness;
@@ -33,9 +34,13 @@ public final class ClientEvents {
     private ClientEvents() {}
     public static void setEventActive(boolean active) { eventActive = active; }
     public static boolean isEventActive() { return eventActive; }
+    public static void setSkyCorruptionStage(int stage) {
+        skyCorruptionStage = Mth.clamp(stage, 0, 5);
+    }
 
     @SubscribeEvent public static void loggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         eventActive = false;
+        skyCorruptionStage = 0;
         darkness = lastDarkness = 0.0F;
     }
 
@@ -45,18 +50,34 @@ public final class ClientEvents {
 
     @SubscribeEvent public static void fogColor(ViewportEvent.ComputeFogColor event) {
         float t = darkness(event.getPartialTick());
-        if (t <= 0.0F) return;
-        event.setRed(Mth.lerp(t, event.getRed(), 0.035F));
-        event.setGreen(Mth.lerp(t, event.getGreen(), 0.0F));
-        event.setBlue(Mth.lerp(t, event.getBlue(), 0.006F));
+        if (t <= 0.0F && skyCorruptionStage <= 0) return;
+        if (t > 0.0F) {
+            event.setRed(Mth.lerp(t, event.getRed(), 0.035F));
+            event.setGreen(Mth.lerp(t, event.getGreen(), 0.0F));
+            event.setBlue(Mth.lerp(t, event.getBlue(), 0.006F));
+        }
+        float corruption = skyCorruptionStage / 5.0F;
+        if (corruption > 0.0F) {
+            event.setRed(Mth.lerp(corruption, event.getRed(), 0.42F));
+            event.setGreen(Mth.lerp(corruption, event.getGreen(), 0.012F));
+            event.setBlue(Mth.lerp(corruption, event.getBlue(), 0.018F));
+        }
     }
 
     @SubscribeEvent public static void renderFog(ViewportEvent.RenderFog event) {
         float t = darkness(event.getPartialTick());
-        if (t <= 0.0F) return;
+        if (t <= 0.0F && skyCorruptionStage <= 0) return;
         // Interpolação geométrica: a neblina se aproxima de forma perceptível e perto < longe sempre.
+        float corruption = skyCorruptionStage / 5.0F;
         float near = (float) Math.pow(Math.max(event.getNearPlaneDistance(), 1.0F), 1.0F - t);
-        float far = (float) (Math.pow(event.getFarPlaneDistance(), 1.0F - t) * Math.pow(18.0D, t));
+        float far = t > 0.0F
+                ? (float) (Math.pow(event.getFarPlaneDistance(), 1.0F - t) * Math.pow(18.0D, t))
+                : event.getFarPlaneDistance();
+        if (corruption > 0.0F) {
+            float corruptedFar = Math.max(12.0F,
+                    event.getFarPlaneDistance() * (1.0F - 0.12F * skyCorruptionStage));
+            far = Mth.lerp(corruption, far, corruptedFar);
+        }
         event.setNearPlaneDistance(near);
         event.setFarPlaneDistance(far);
         event.setFogShape(FogShape.SPHERE);

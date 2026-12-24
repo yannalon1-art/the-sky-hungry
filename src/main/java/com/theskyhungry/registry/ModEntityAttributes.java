@@ -1,6 +1,7 @@
 package com.theskyhungry.registry;
 
 import com.theskyhungry.TheSkyHungry;
+import com.theskyhungry.entity.DevourerEntity;
 import com.theskyhungry.entity.ObserverEntity;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -13,5 +14,6 @@ public final class ModEntityAttributes {
     @SubscribeEvent
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(ModEntities.OBSERVER.get(), ObserverEntity.createAttributes().build());
+        event.put(ModEntities.DEVOURER.get(), DevourerEntity.createAttributes().build());
     }
 }

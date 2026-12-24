@@ -8,14 +8,14 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public class SkyDevourerFinalEntity extends FlyingMob {
-    public SkyDevourerFinalEntity(EntityType<? extends FlyingMob> entityType, Level level) {
+public class SkyDevourerFinalEntity extends PathfinderMob {
+    public SkyDevourerFinalEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         moveControl = new FlyingMoveControl(this, 20, true);
         navigation = new FlyingPathNavigation(this, level);
@@ -24,7 +24,7 @@ public class SkyDevourerFinalEntity extends FlyingMob {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return FlyingMob.createMobAttributes()
+        return PathfinderMob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 160.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D)
                 .add(Attributes.ATTACK_DAMAGE, 12.0D)

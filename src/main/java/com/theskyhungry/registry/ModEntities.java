@@ -3,6 +3,7 @@ package com.theskyhungry.registry;
 import com.theskyhungry.TheSkyHungry;
 import com.theskyhungry.entity.DevourerEntity;
 import com.theskyhungry.entity.ObserverEntity;
+import com.theskyhungry.entity.SkyDevourerFinalEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
@@ -23,6 +24,13 @@ public final class ModEntities {
                     .sized(0.9F, 2.8F)
                     .clientTrackingRange(10)
                     .build(TheSkyHungry.MODID + ":devourer"));
+    public static final RegistryObject<EntityType<SkyDevourerFinalEntity>> SKY_DEVOURER_FINAL =
+            ENTITY_TYPES.register("sky_devourer_final",
+                    () -> EntityType.Builder.of(SkyDevourerFinalEntity::new, MobCategory.MONSTER)
+                            .sized(0.8F, 2.0F)
+                            .fireImmune()
+                            .clientTrackingRange(10)
+                            .build(TheSkyHungry.MODID + ":sky_devourer_final"));
 
     private ModEntities() {}
 }

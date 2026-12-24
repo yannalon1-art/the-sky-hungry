@@ -12,6 +12,7 @@
   "block.theskyhungry.red_crystal": "Red Crystal",
   "entity.theskyhungry.observer": "The Observer",
   "entity.theskyhungry.devourer": "The Devourer",
+  "entity.theskyhungry.sky_devourer_final": "Sky Devourer",
   "message.theskyhungry.event_start": "IT IS LOOKING DOWN.",
   "message.theskyhungry.event_stop": "The sky has closed its eye.",
   "message.theskyhungry.you_will_pay": "YOU WILL PAY"

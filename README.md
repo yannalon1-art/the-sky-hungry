@@ -10,6 +10,7 @@ Minecraft Java 1.20.1 / Forge 47.2.20 / Java 17 / mappings oficiais da Mojang.
 - `/skyhungry observer` invoca o Observador estático para teste; seu ovo aparece na aba de Criativos "Ovos de Criaturas" e pode ser obtido por `/give @s theskyhungry:observer_spawn_egg`.
 - O evento automático do céu começa uma vez à noite do terceiro dia e é salvo no mundo; o Observador não surge no mundo normal.
 - `/skyhungry sky` entra na dimensão de teste, que cria ilhas flutuantes usando os oito blocos; `/skyhungry return` volta à dimensão e posição anteriores.
+- A dimensão usa os tipos vanilla `minecraft:overworld` e `minecraft:plains` para evitar data packs personalizados inválidos durante a criação do mundo.
 - O ovo e `/skyhungry observer` servem apenas para testes. A aparição automática do Observador durante a corrupção ainda não está implementada.
 - O teleporte após a morte depende do Devorador, que ainda não está registrado. Templos e ritual também não estão implementados.
 
